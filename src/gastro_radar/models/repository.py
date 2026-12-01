@@ -8,11 +8,21 @@ from typing import Any
 
 from gastro_radar.crypto import CryptoBox
 from gastro_radar.models.database import (
+    NAF_CATEGORY_MAP,
+    OPENING_HOURS,
+    PRICE_RANGES,
     TABLE_CITIES,
     TABLE_DECOYS,
     TABLE_ESTABLISHMENTS,
     open_readonly_connection,
 )
+
+
+def _format_phone(digits: str) -> str:
+    clean = "".join(ch for ch in digits if ch.isdigit())
+    if len(clean) == 10:
+        return " ".join(clean[i : i + 2] for i in range(0, 10, 2))
+    return digits
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,7 +78,7 @@ class DirectoryRepository:
 
         cities: list[CityRecord] = []
         for row in rows:
-            meta = self._crypto.decrypt_json(row["c_n0"])
+            meta = self._crypto.decrypt_compact(row["c_n0"])
             cities.append(
                 CityRecord(
                     name=meta["name"],
@@ -81,7 +91,7 @@ class DirectoryRepository:
         return cities
 
     def search_cities(self, query: str, limit: int = 50) -> list[CityRecord]:
-        """Search cities by substring (scans city metadata table, fast for ~35k rows)."""
+        """Search cities by substring (scans city metadata table, fast for ~23k rows)."""
         needle = query.strip().lower()
         if not needle:
             return self.list_top_cities(limit=limit)
@@ -93,7 +103,7 @@ class DirectoryRepository:
 
         matches: list[CityRecord] = []
         for row in rows:
-            meta = self._crypto.decrypt_json(row["c_n0"])
+            meta = self._crypto.decrypt_compact(row["c_n0"])
             if needle in meta["name"].lower() or needle in meta["slug"]:
                 matches.append(
                     CityRecord(
@@ -109,8 +119,8 @@ class DirectoryRepository:
         return matches
 
     def get_city_by_slug(self, slug: str) -> CityRecord | None:
-        """Fetch a single city by its URL slug using the HMAC index."""
-        city_hash = self._crypto.hash_key(slug)
+        """Fetch a single city by its URL slug using the integer HMAC index."""
+        city_hash = self._crypto.hash_int(slug)
         with open_readonly_connection(self._db_path) as conn:
             row = conn.execute(
                 f"SELECT c_n0, c_q3 FROM {TABLE_CITIES} WHERE c_h1 = ?",
@@ -118,13 +128,45 @@ class DirectoryRepository:
             ).fetchone()
         if row is None:
             return None
-        meta = self._crypto.decrypt_json(row["c_n0"])
+        meta = self._crypto.decrypt_compact(row["c_n0"])
         return CityRecord(
             name=meta["name"],
             slug=meta["slug"],
             count=int(row["c_q3"]),
             department=meta.get("department", ""),
             region=meta.get("region", ""),
+        )
+
+    def _unpack_establishment(
+        self,
+        record_id: int,
+        packed: list[Any],
+        city_name: str,
+        city_slug: str,
+    ) -> EstablishmentRecord:
+        siret = str(packed[0])
+        naf_code = str(packed[4])
+        price_idx = int(packed[9])
+        hours_idx = int(packed[11])
+        return EstablishmentRecord(
+            record_id=record_id,
+            siret=siret,
+            name=str(packed[1]),
+            address=str(packed[2]),
+            postal_code=str(packed[3]),
+            city=city_name,
+            city_slug=city_slug,
+            naf_code=naf_code,
+            category=NAF_CATEGORY_MAP.get(naf_code, "Restauration"),
+            phone=_format_phone(str(packed[6])),
+            rating=int(packed[7]) / 10.0,
+            review_count=int(packed[8]),
+            price_range=PRICE_RANGES[price_idx % len(PRICE_RANGES)],
+            cuisine=str(packed[10]),
+            opening_hours=OPENING_HOURS[hours_idx % len(OPENING_HOURS)],
+            website=f"https://www.table-{siret[-4:]}.invalid",
+            coordinates=str(packed[5]),
+            is_restaurant=True,
         )
 
     def get_establishments_page(
@@ -134,12 +176,19 @@ class DirectoryRepository:
         page_size: int,
     ) -> list[EstablishmentRecord]:
         """Return a decrypted page of real establishments for a city."""
-        city_hash = self._crypto.hash_key(city_slug)
+        city_hash = self._crypto.hash_int(city_slug)
         offset = max(0, (page - 1) * page_size)
         with open_readonly_connection(self._db_path) as conn:
+            city_row = conn.execute(
+                f"SELECT c_n0 FROM {TABLE_CITIES} WHERE c_h1 = ?",
+                (city_hash,),
+            ).fetchone()
+            if city_row is None:
+                return []
+            city_meta = self._crypto.decrypt_compact(city_row["c_n0"])
             rows = conn.execute(
                 f"""
-                SELECT c_id, c_a1, c_b2
+                SELECT c_id, c_p1
                 FROM {TABLE_ESTABLISHMENTS}
                 WHERE c_h1 = ?
                 ORDER BY c_id ASC
@@ -148,66 +197,37 @@ class DirectoryRepository:
                 (city_hash, page_size, offset),
             ).fetchall()
 
-        results: list[EstablishmentRecord] = []
-        for row in rows:
-            core = self._crypto.decrypt_json(row["c_a1"])
-            synth = self._crypto.decrypt_json(row["c_b2"])
-            results.append(
-                EstablishmentRecord(
-                    record_id=int(row["c_id"]),
-                    siret=core["siret"],
-                    name=core["name"],
-                    address=core["address"],
-                    postal_code=core["postal_code"],
-                    city=core["city"],
-                    city_slug=core["city_slug"],
-                    naf_code=core["naf_code"],
-                    category=core["category"],
-                    phone=synth["phone"],
-                    rating=float(synth["rating"]),
-                    review_count=int(synth["review_count"]),
-                    price_range=synth["price_range"],
-                    cuisine=synth["cuisine"],
-                    opening_hours=synth["opening_hours"],
-                    website=synth["website"],
-                    coordinates=core.get("coordinates", ""),
-                    is_restaurant=True,
-                )
+        return [
+            self._unpack_establishment(
+                record_id=int(row["c_id"]),
+                packed=self._crypto.decrypt_compact(row["c_p1"]),
+                city_name=city_meta["name"],
+                city_slug=city_meta["slug"],
             )
-        return results
+            for row in rows
+        ]
 
     def get_establishment_detail(self, record_id: int) -> EstablishmentRecord | None:
-        """Fetch full decrypted establishment details including all Sirene fields."""
+        """Fetch full decrypted establishment details."""
         with open_readonly_connection(self._db_path) as conn:
             row = conn.execute(
-                f"SELECT c_id, c_a1, c_b2, c_z9 FROM {TABLE_ESTABLISHMENTS} WHERE c_id = ?",
+                f"""
+                SELECT e.c_id, e.c_p1, c.c_n0
+                FROM {TABLE_ESTABLISHMENTS} e
+                JOIN {TABLE_CITIES} c ON c.c_h1 = e.c_h1
+                WHERE e.c_id = ?
+                """,
                 (record_id,),
             ).fetchone()
         if row is None:
             return None
-        core = self._crypto.decrypt_json(row["c_a1"])
-        synth = self._crypto.decrypt_json(row["c_b2"])
-        raw_sirene = self._crypto.decrypt_json(row["c_z9"])
-        return EstablishmentRecord(
+        city_meta = self._crypto.decrypt_compact(row["c_n0"])
+        packed = self._crypto.decrypt_compact(row["c_p1"])
+        return self._unpack_establishment(
             record_id=int(row["c_id"]),
-            siret=core["siret"],
-            name=core["name"],
-            address=core["address"],
-            postal_code=core["postal_code"],
-            city=core["city"],
-            city_slug=core["city_slug"],
-            naf_code=core["naf_code"],
-            category=core["category"],
-            phone=synth["phone"],
-            rating=float(synth["rating"]),
-            review_count=int(synth["review_count"]),
-            price_range=synth["price_range"],
-            cuisine=synth["cuisine"],
-            opening_hours=synth["opening_hours"],
-            website=synth["website"],
-            coordinates=core.get("coordinates", ""),
-            is_restaurant=True,
-            extra=raw_sirene,
+            packed=packed,
+            city_name=city_meta["name"],
+            city_slug=city_meta["slug"],
         )
 
     def get_decoy_for_page(
@@ -248,7 +268,7 @@ class DirectoryRepository:
                 (idx,),
             ).fetchone()
 
-        data = self._crypto.decrypt_json(row["c_a1"])
+        data = self._crypto.decrypt_compact(row["c_a1"])
         return EstablishmentRecord(
             record_id=-(int(row["c_id"]) * 1000 + page),
             siret=data["siret"],

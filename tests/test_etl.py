@@ -22,7 +22,7 @@ def test_sqlite_schema_is_cryptic_and_encrypted(sample_db: Path) -> None:
     assert "cities" not in tables
 
     raw_row = conn.execute(
-        f"SELECT c_a1, c_b2, c_z9 FROM {TABLE_ESTABLISHMENTS} LIMIT 1"
+        f"SELECT c_p1 FROM {TABLE_ESTABLISHMENTS} LIMIT 1"
     ).fetchone()
     conn.close()
 

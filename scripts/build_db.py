@@ -21,6 +21,7 @@ if str(SRC_DIR) not in sys.path:
 from gastro_radar.config import DEFAULT_CSV_PATH, DEFAULT_DB_PATH, DEFAULT_SECRET  # noqa: E402
 from gastro_radar.crypto import CryptoBox, slugify_city  # noqa: E402
 from gastro_radar.models.database import (  # noqa: E402
+    OPENING_HOURS,
     TABLE_CITIES,
     TABLE_DECOYS,
     TABLE_ESTABLISHMENTS,
@@ -44,16 +45,6 @@ NAF_CUISINE_MAP: dict[str, tuple[str, ...]] = {
     "56.29B": ("Autres services de restauration", "Cuisine du marché"),
     "56.30Z": ("Bar à vins", "Café-Brasserie", "Pub & Tapas", "Salon de thé"),
 }
-
-PRICE_RANGES: tuple[str, ...] = ("€", "€€", "€€", "€€€", "€€€€")
-
-OPENING_HOURS: tuple[str, ...] = (
-    "Lun-Sam 11:30-14:30, 18:30-22:30",
-    "Mar-Dim 12:00-14:30, 19:00-23:00",
-    "Tous les jours 11:00-23:00",
-    "Lun-Ven 11:45-14:15, 19:00-22:00",
-    "Mer-Dim 12:00-22:30",
-)
 
 NON_RESTAURANT_TEMPLATES: tuple[tuple[str, str, str, str], ...] = (
     (
@@ -157,13 +148,10 @@ def build_database(
     Faker.seed(2026)
     rng = random.Random(2026)
 
-    # Pre-generate deterministic Faker domain words for realistic websites without per-row overhead.
-    domain_words = [slugify_city(faker.word()) for _ in range(500)]
-
     conn = init_database(db_path)
     city_counts: dict[str, int] = defaultdict(int)
     city_meta: dict[str, dict[str, str]] = {}
-    batch: list[tuple[str, str, bytes, bytes, bytes]] = []
+    batch: list[tuple[int, bytes]] = []
     inserted = 0
 
     with csv_path.open("r", encoding="utf-8", newline="") as handle:
@@ -174,7 +162,7 @@ def build_database(
 
             raw_city = (row.get("Commune de l'établissement") or "").strip() or "INCONNUE"
             city_slug = slugify_city(raw_city)
-            city_hash = crypto.hash_key(city_slug)
+            city_hash = crypto.hash_int(city_slug)
 
             city_counts[city_slug] += 1
             if city_slug not in city_meta:
@@ -190,60 +178,34 @@ def build_database(
             name = _extract_name(row)
             address = _extract_address(row)
             postal_code = (row.get("Code postal de l'établissement") or "").strip()
-            category = (
-                (row.get("Classe de l'établissement") or "").strip()
-                or (row.get("Division de l'établissement") or "").strip()
-                or "Restauration"
-            )
             coordinates = (row.get("Géolocalisation de l'établissement") or "").strip()
 
-            core_payload = {
-                "siret": siret,
-                "name": name,
-                "address": address,
-                "postal_code": postal_code,
-                "city": raw_city,
-                "city_slug": city_slug,
-                "naf_code": naf_code,
-                "category": category,
-                "coordinates": coordinates,
-            }
-
             cuisines = NAF_CUISINE_MAP.get(naf_code, ("Cuisine française", "Restaurant"))
-            phone = (
-                f"0{rng.randint(1, 5)} {rng.randint(10, 99)} {rng.randint(10, 99)} "
-                f"{rng.randint(10, 99)} {rng.randint(10, 99)}"
+            phone_digits = (
+                f"0{rng.randint(1, 5)}{rng.randint(10, 99)}{rng.randint(10, 99)}"
+                f"{rng.randint(10, 99)}{rng.randint(10, 99)}"
             )
-            synth_payload = {
-                "phone": phone,
-                "rating": round(rng.uniform(2.6, 5.0), 1),
-                "review_count": rng.randint(3, 620),
-                "price_range": rng.choice(PRICE_RANGES),
-                "cuisine": rng.choice(cuisines),
-                "opening_hours": rng.choice(OPENING_HOURS),
-                "website": f"https://www.{rng.choice(domain_words)}-{siret[-4:]}.invalid",
-            }
+            packed = [
+                siret,
+                name,
+                address,
+                postal_code,
+                naf_code,
+                coordinates,
+                phone_digits,
+                int(round(rng.uniform(2.6, 5.0) * 10)),
+                rng.randint(3, 620),
+                rng.choice((0, 1, 1, 2, 3)),
+                rng.choice(cuisines),
+                rng.randrange(len(OPENING_HOURS)),
+            ]
 
-            # Keep all non-empty Sirene fields in encrypted blob so zero source columns are lost.
-            raw_non_empty = {k: v for k, v in row.items() if k and v and v.strip()}
-
-            batch.append(
-                (
-                    city_hash,
-                    crypto.hash_key(siret or str(inserted)),
-                    crypto.encrypt_json(core_payload),
-                    crypto.encrypt_json(synth_payload),
-                    crypto.encrypt_json(raw_non_empty),
-                )
-            )
+            batch.append((city_hash, crypto.encrypt_compact(packed)))
             inserted += 1
 
             if len(batch) >= batch_size:
                 conn.executemany(
-                    f"""
-                    INSERT INTO {TABLE_ESTABLISHMENTS} (c_h1, c_s7, c_a1, c_b2, c_z9)
-                    VALUES (?, ?, ?, ?, ?)
-                    """,
+                    f"INSERT INTO {TABLE_ESTABLISHMENTS} (c_h1, c_p1) VALUES (?, ?)",
                     batch,
                 )
                 conn.commit()
@@ -254,10 +216,7 @@ def build_database(
 
     if batch:
         conn.executemany(
-            f"""
-            INSERT INTO {TABLE_ESTABLISHMENTS} (c_h1, c_s7, c_a1, c_b2, c_z9)
-            VALUES (?, ?, ?, ?, ?)
-            """,
+            f"INSERT INTO {TABLE_ESTABLISHMENTS} (c_h1, c_p1) VALUES (?, ?)",
             batch,
         )
         conn.commit()
@@ -266,15 +225,14 @@ def build_database(
     # Insert cryptic city summary table.
     city_rows = [
         (
-            crypto.hash_key(slug),
-            crypto.encrypt_json(meta),
+            crypto.hash_int(slug),
+            crypto.encrypt_compact(meta),
             city_counts[slug],
-            1 if city_counts[slug] >= 500 else 0,
         )
         for slug, meta in city_meta.items()
     ]
     conn.executemany(
-        f"INSERT INTO {TABLE_CITIES} (c_h1, c_n0, c_q3, c_r7) VALUES (?, ?, ?, ?)",
+        f"INSERT INTO {TABLE_CITIES} (c_h1, c_n0, c_q3) VALUES (?, ?, ?)",
         city_rows,
     )
 
@@ -282,9 +240,10 @@ def build_database(
     decoys = _generate_decoys(faker, rng)
     conn.executemany(
         f"INSERT INTO {TABLE_DECOYS} (c_a1) VALUES (?)",
-        [(crypto.encrypt_json(d),) for d in decoys],
+        [(crypto.encrypt_compact(d),) for d in decoys],
     )
     conn.commit()
+    conn.execute("VACUUM;")
     conn.close()
 
     elapsed = time.monotonic() - started
