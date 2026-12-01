@@ -158,6 +158,17 @@ def test_client_ip_svg_badge_present_and_renders_ip(hard_app) -> None:
     assert "192.168.1.42" in body
 
 
+def test_client_ip_svg_uses_external_http_api(hard_app, monkeypatch) -> None:
+    from gastro_radar.views import pages as pages_mod
+
+    hard_app.config["TESTING"] = False
+    monkeypatch.setattr(pages_mod, "fetch_external_ip", lambda timeout=2.0: "203.0.113.77")
+
+    resp = hard_app.test_client().get("/client-badge.svg")
+    assert resp.status_code == 200
+    assert "203.0.113.77" in resp.get_data(as_text=True)
+
+
 def test_hard_blocks_bot_ua_and_medium_allows_html(hard_app, medium_app) -> None:
     bot_headers = {"User-Agent": "python-requests/2.32.3"}
 

@@ -4,6 +4,10 @@ from __future__ import annotations
 
 import base64
 import json
+import threading
+import time
+import urllib.error
+import urllib.request
 
 from flask import Blueprint, Response, abort, current_app, render_template, request
 from markupsafe import escape
@@ -16,6 +20,38 @@ from gastro_radar.viewmodels.home_vm import HomeViewModel
 from gastro_radar.viewmodels.noise import pick_ai_trap
 
 pages_bp = Blueprint("pages", __name__)
+
+_EXT_IP_LOCK = threading.Lock()
+_EXT_IP_CACHE: tuple[str, float] | None = None
+_EXT_IP_TTL_SECONDS = 300.0
+_FREE_IP_APIS: tuple[tuple[str, str], ...] = (
+    ("https://api.ipify.org?format=json", "ip"),
+    ("https://api64.ipify.org?format=json", "ip"),
+    ("https://httpbin.org/ip", "origin"),
+)
+
+
+def fetch_external_ip(timeout: float = 2.0) -> str | None:
+    """Fetch the machine's public IP via a free HTTP API with a 5-minute cache."""
+    global _EXT_IP_CACHE
+    now = time.monotonic()
+    with _EXT_IP_LOCK:
+        if _EXT_IP_CACHE is not None and (now - _EXT_IP_CACHE[1]) < _EXT_IP_TTL_SECONDS:
+            return _EXT_IP_CACHE[0]
+
+    for url, json_key in _FREE_IP_APIS:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "GastroRadar/1.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                raw = str(data.get(json_key, "")).split(",")[0].strip()
+                if raw:
+                    with _EXT_IP_LOCK:
+                        _EXT_IP_CACHE = (raw, time.monotonic())
+                    return raw
+        except (urllib.error.URLError, TimeoutError, ValueError, OSError):
+            continue
+    return None
 
 
 def _client_ip() -> str:
@@ -31,12 +67,20 @@ def _client_key() -> str:
 
 @pages_bp.route("/client-badge.svg")
 def client_badge_svg() -> Response:
-    """Serve a dynamic SVG image displaying the scraping client's current IP address."""
-    safe_ip = str(escape(_client_ip()))
+    """Serve a dynamic SVG image displaying the machine's external IP address."""
+    forwarded = request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+    if forwarded:
+        resolved_ip = forwarded
+    elif current_app.config.get("TESTING"):
+        resolved_ip = request.remote_addr or "127.0.0.1"
+    else:
+        resolved_ip = fetch_external_ip() or _client_ip()
+
+    safe_ip = str(escape(resolved_ip))
     svg = (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="250" height="32" '
-        'viewBox="0 0 250 32" role="img" aria-label="Adresse détectée">'
-        '<rect x="0.5" y="0.5" width="249" height="31" rx="8" '
+        '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="32" '
+        'viewBox="0 0 280 32" role="img" aria-label="Adresse IP extérieure">'
+        '<rect x="0.5" y="0.5" width="279" height="31" rx="8" '
         'fill="#1a1f24" stroke="#00aa6c" stroke-width="1"/>'
         '<circle cx="16" cy="16" r="4.5" fill="#00aa6c"/>'
         '<text x="28" y="20" fill="#cbd5e1" font-family="monospace" font-size="11">IP:</text>'
