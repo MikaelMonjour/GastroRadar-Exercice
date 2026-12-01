@@ -302,6 +302,15 @@ body {
   color: var(--gr-green-dark);
 }
 
+.gr-map {
+  height: 360px;
+  width: 100%;
+  margin-top: 20px;
+  border-radius: 10px;
+  border: 1px solid var(--gr-border);
+  z-index: 1;
+}
+
 .gr-footer {
   margin-top: 40px;
   padding: 20px 0;
