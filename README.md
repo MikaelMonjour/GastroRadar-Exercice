@@ -93,17 +93,15 @@ Documentez votre travail étape par étape (dans un notebook, un fichier Markdow
 
 ## 3. Barème d'évaluation — Note sur 40
 
-Le projet est évalué sur **40 points**, découpés en **deux étapes de 20 points** :
+Le projet est évalué sur **40 points**, découpés en **deux notes de 20 points** :
 
-### Étape 1 — Collecte et nettoyage (`/ 20`)
+### Note 1 — Collecte et nettoyage (`/ 20`)
 - **Collecte & contournement des contraintes (`/ 8`)** : exhaustivité des pages récupérées, gestion des mécanismes techniques du site, reproductibilité du script.
 - **Nettoyage & qualité des données (`/ 8`)** : suppression des caractères parasites/invisibles, normalisation des formats (noms, adresses, téléphones, notes), détection et filtrage des doublons et des fiches incohérentes.
-- **Démarche & documentation de l'étape 1 (`/ 4`)** : explication claire des blocages rencontrés, des choix techniques et des transformations avant/après.
+- **Démarche & documentation de la Note 1 (`/ 4`)** : explication claire des blocages rencontrés, des choix techniques et des transformations avant/après.
 
-### Étape 2 — Enrichissement (`/ 20`)
+### Note 2 — Enrichissement (`/ 20`)
 - **Pertinence métier des sources choisies (`/ 6`)** : qualité et cohérence des sources externes croisées au regard du besoin métier.
 - **Exécution technique des jointures (`/ 8`)** : fiabilité des clés de rapprochement (`SIRET`, adresse, géolocalisation…), taux de couverture, gestion des cas manquants et propreté du CSV final.
-- **Justification & documentation de l'étape 2 (`/ 6`)** : explication du pipeline d'enrichissement, des limites identifiées et de la valeur ajoutée concrète pour l
-- Les règles de nettoyage appliquées (avec des exemples avant / après).
-- Vos choix d'enrichissement et pourquoi ils sont utiles pour votre manager.
+- **Justification & documentation de la Note 2 (`/ 6`)** : explication du pipeline d'enrichissement, des limites identifiées et de la valeur ajoutée concrète pour le manager.
 
