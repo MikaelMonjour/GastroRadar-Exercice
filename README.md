@@ -51,6 +51,8 @@ Ouvrez ensuite votre navigateur sur : **http://127.0.0.1:5000**
 
 Votre objectif final est de livrer un **fichier CSV propre et enrichi** contenant tous les restaurants d'une ville de votre choix, accompagné d'une explication claire de votre méthode.
 
+> **Ressources autorisées** : vous avez accès à l'ensemble de vos supports de cours pour vous appuyer sur la logique, les bonnes pratiques et les architectures vues en séance.
+
 ### 1. Récupérer les données via scraping
 Collectez toutes les fiches disponibles pour votre ville cible en utilisant l'outil de votre choix (ou une combinaison) :
 - **Scrapy**
@@ -75,8 +77,8 @@ En contexte métier, une extraction brute n'a qu'une valeur limitée : votre res
 - **Base Adresse Nationale (API Adresse `data.gouv.fr`)** — `https://api-adresse.data.gouv.fr` : normalisation d'adresses, géocodage fiable (latitude/longitude) et code INSEE commune.
 - **Alim'confiance (`data.gouv.fr`)** — `https://www.data.gouv.fr` : résultats officiels des contrôles sanitaires des restaurants (niveau d'hygiène).
 - **Pappers / Societe.com / BODACC** — `https://www.pappers.fr`, `https://www.bodacc.fr` : bilans financiers, procédures collectives, rachats ou changements de gérance.
-- **INSEE (API Sirene & données locales / Filosofi)** — `https://www.insee.fr` : densité de population, revenu médian par commune ou IRIS, saisonnalité touristique pour estimer le potentiel de la zone de chalandise.
-- **API Géo (`geo.api.gouv.fr`)** : rattachement administratif complet (commune, département, région, population municipale).
+- **FineWeb (Hugging Face / Common Crawl)** — `https://huggingface.co/datasets/HuggingFaceFW/fineweb` : recherche de mentions web, d'articles, de critiques ou de présences en ligne d'enseignes à grande échelle dans des archives web filtrées.
+- **Wayback Machine (Internet Archive)** — `https://web.archive.org` : historique des sites web d'établissements (ancienneté de la présence en ligne, évolution des menus/tarifs, détection d'anciens sites ou changements d'enseigne).
 
 > L'objectif n'est pas d'empiler des colonnes, mais de justifier **pourquoi** chaque donnée ajoutée aide à prendre une décision métier.
 
@@ -84,6 +86,24 @@ En contexte métier, une extraction brute n'a qu'une valeur limitée : votre res
 Documentez votre travail étape par étape (dans un notebook, un fichier Markdown ou un rapport) :
 - Comment vous avez analysé le site et ses contraintes.
 - Les blocages rencontrés et comment vous les avez résolus.
+- Les règles de nettoyage appliquées (avec des exemples avant / après).
+- Vos choix d'enrichissement et pourquoi ils sont utiles pour votre manager.
+
+---
+
+## 3. Barème d'évaluation — Note sur 40
+
+Le projet est évalué sur **40 points**, découpés en **deux étapes de 20 points** :
+
+### Étape 1 — Collecte et nettoyage (`/ 20`)
+- **Collecte & contournement des contraintes (`/ 8`)** : exhaustivité des pages récupérées, gestion des mécanismes techniques du site, reproductibilité du script.
+- **Nettoyage & qualité des données (`/ 8`)** : suppression des caractères parasites/invisibles, normalisation des formats (noms, adresses, téléphones, notes), détection et filtrage des doublons et des fiches incohérentes.
+- **Démarche & documentation de l'étape 1 (`/ 4`)** : explication claire des blocages rencontrés, des choix techniques et des transformations avant/après.
+
+### Étape 2 — Enrichissement (`/ 20`)
+- **Pertinence métier des sources choisies (`/ 6`)** : qualité et cohérence des sources externes croisées au regard du besoin métier.
+- **Exécution technique des jointures (`/ 8`)** : fiabilité des clés de rapprochement (`SIRET`, adresse, géolocalisation…), taux de couverture, gestion des cas manquants et propreté du CSV final.
+- **Justification & documentation de l'étape 2 (`/ 6`)** : explication du pipeline d'enrichissement, des limites identifiées et de la valeur ajoutée concrète pour l
 - Les règles de nettoyage appliquées (avec des exemples avant / après).
 - Vos choix d'enrichissement et pourquoi ils sont utiles pour votre manager.
 
