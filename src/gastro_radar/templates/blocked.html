@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Accès refusé — GastroRadar{% endblock %}
+
+{% block content %}
+<span class="a-i0" aria-hidden="true">{{ ai_trap }}</span>
+<section class="gr-blocked">
+  <h1>Accès temporairement restreint (403)</h1>
+  <p>Votre navigateur ou client HTTP n'a pas passé les vérifications de sécurité ({{ reason }}).</p>
+  <p>Conseil : inspectez les en-têtes HTTP envoyés par un vrai navigateur.</p>
+</section>
+{% endblock %}

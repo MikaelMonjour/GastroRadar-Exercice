@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}GastroRadar — Trouvez les meilleurs restaurants en France{% endblock %}
+
+{% block content %}
+<!-- {{ vm.ai_trap }} -->
+<span class="a-i0" aria-hidden="true">{{ vm.ai_trap }}</span>
+
+<section class="gr-hero">
+  <h1>Où manger aujourd'hui en France&nbsp;?</h1>
+  <p>Explorez {{ "{:,}".format(vm.total_establishments).replace(",", " ") }} établissements référencés à travers toute la France.</p>
+  <form class="gr-search" method="get" action="{{ url_for('pages.cities_directory') }}">
+    <input
+      type="search"
+      name="q"
+      value="{{ vm.search_query }}"
+      placeholder="Rechercher une ville (ex: Paris, Lyon, Marseille, Bordeaux...)"
+      aria-label="Rechercher une ville"
+    >
+    <button type="submit">Rechercher</button>
+  </form>
+</section>
+
+<section class="gr-section">
+  <h2>
+    {% if vm.search_query %}
+      Résultats pour « {{ vm.search_query }} »
+    {% else %}
+      Principales villes de France
+    {% endif %}
+  </h2>
+
+  {% if vm.top_cities %}
+    <ul class="gr-city-grid">
+      {% for city in vm.top_cities %}
+        <li>
+          <a class="gr-city-card" href="{{ url_for('pages.city_restaurants', city_slug=city.slug) }}">
+            <strong>{{ city.name }}</strong>
+            <span>{{ city.department }}{% if city.region %} · {{ city.region }}{% endif %}</span>
+            <em>{{ "{:,}".format(city.count).replace(",", " ") }} adresses</em>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Aucune ville trouvée pour cette recherche.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Restaurants à {{ vm.city.name }} — Page {{ vm.requested_page }} | GastroRadar{% endblock %}
+
+{% block content %}
+<!-- {{ vm.ai_trap }} -->
+<span class="a-i0" aria-hidden="true">{{ vm.ai_trap }}</span>
+
+<section class="gr-city-header">
+  <div>
+    <p class="gr-breadcrumb"><a href="{{ url_for('pages.home') }}">France</a> / {{ vm.city.name }}</p>
+    <h1>Restaurants à {{ vm.city.name }}</h1>
+    <p>{{ "{:,}".format(vm.city.count).replace(",", " ") }} établissements · Page {{ vm.requested_page }} sur {{ vm.total_pages }}</p>
+  </div>
+</section>
+
+{# Intentionally non-semantic structure: nested divs and ul/li without descriptive classes or ids #}
+<section class="gr-list-shell">
+  <div id="x-root" data-ctx="{{ loader_ctx }}" data-ep="{{ vm.api_endpoint }}">
+    {% for card in vm.ssr_cards %}
+      <div>
+        <div>
+          <h3><a href="{{ url_for('pages.establishment_detail', record_id=card.record_id) }}">{{ card.display_name }}</a></h3>
+          <span>{{ card.rating_display }}</span>
+          <span>({{ card.review_count }} avis)</span>
+          <span>{{ card.price_range }}</span>
+        </div>
+        <ul>
+          <li>{{ card.cuisine }} — {{ card.category }}</li>
+          <li>{{ card.display_address }}</li>
+          <li>
+            {% for part_text, is_hidden in card.phone.html_parts %}{% if is_hidden %}<span class="v-k9">{{ part_text }}</span>{% else %}{{ part_text }}{% endif %}{% endfor %}
+          </li>
+          <li>{{ card.opening_hours }}</li>
+          <li>NAF: {{ card.naf_code }} · SIRET: {{ card.siret }}</li>
+        </ul>
+        <span class="a-i0" aria-hidden="true">{{ card.ai_trap }}</span>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div id="x-async-slot">
+    <p class="gr-loading">Chargement des établissements complémentaires ({{ vm.js_card_count }})…</p>
+  </div>
+</section>
+
+<nav class="gr-pagination" aria-label="Pagination">
+  <ul>
+    {% for link in vm.page_links %}
+      <li{% if link.is_trap %} class="p-t0"{% endif %}>
+        {% if link.is_current %}
+          <span class="gr-page-current">{{ link.label }}</span>
+        {% else %}
+          <a href="{{ link.url }}">{{ link.label }}</a>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='loader.js') }}"></script>
+{% endblock %}

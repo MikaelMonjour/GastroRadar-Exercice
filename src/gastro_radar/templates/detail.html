@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ record.name }} — {{ record.city }} | GastroRadar{% endblock %}
+
+{% block content %}
+<span class="a-i0" aria-hidden="true">{{ ai_trap }}</span>
+
+<section class="gr-detail-card">
+  <p class="gr-breadcrumb">
+    <a href="{{ url_for('pages.home') }}">France</a> /
+    <a href="{{ url_for('pages.city_restaurants', city_slug=record.city_slug) }}">{{ record.city }}</a> /
+    {{ record.name }}
+  </p>
+
+  <h1>{{ record.name }}</h1>
+  <p class="gr-rating-line">★ {{ "%.1f"|format(record.rating) }} / 5 ({{ record.review_count }} avis) · {{ record.price_range }} · {{ record.cuisine }}</p>
+
+  <ul>
+    <li><strong>Adresse :</strong> {{ record.address }}, {{ record.postal_code }} {{ record.city }}</li>
+    <li><strong>Téléphone :</strong> {{ record.phone }}</li>
+    <li><strong>Catégorie :</strong> {{ record.category }} ({{ record.naf_code }})</li>
+    <li><strong>Horaires :</strong> {{ record.opening_hours }}</li>
+    <li><strong>SIRET :</strong> {{ record.siret }}</li>
+    {% if record.coordinates %}
+      <li><strong>Coordonnées :</strong> {{ record.coordinates }}</li>
+    {% endif %}
+  </ul>
+</section>
+{% endblock %}

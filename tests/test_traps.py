@@ -1,0 +1,134 @@
+"""Unit and integration tests for anti-scraping traps in MEDIUM and HARD modes."""
+
+from __future__ import annotations
+
+from gastro_radar.config import AppConfig, Difficulty
+from gastro_radar.crypto import deobfuscate_payload
+from gastro_radar.security.fingerprint import compute_api_signature
+from gastro_radar.security.pagination_trap import PaginationTrap
+from gastro_radar.security.rate_limiter import RateLimiter
+
+BROWSER_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36"
+    ),
+    "Accept-Language": "fr-FR,fr;q=0.9",
+}
+
+
+def test_default_difficulty_is_hard(monkeypatch) -> None:
+    monkeypatch.delenv("DIFFICULTY", raising=False)
+    cfg = AppConfig.from_env()
+    assert cfg.difficulty == Difficulty.HARD
+
+
+def test_robots_txt_disallows_all(hard_app) -> None:
+    client = hard_app.test_client()
+    resp = client.get("/robots.txt")
+    assert resp.status_code == 200
+    body = resp.get_data(as_text=True)
+    assert "User-agent: *" in body
+    assert "Disallow: /" in body
+
+
+def test_rate_limiter_progressive_and_429() -> None:
+    cfg = AppConfig.from_env({"difficulty": Difficulty.HARD, "disable_sleep": True})
+    limiter = RateLimiter(cfg)
+
+    t0 = 1000.0
+    # First 10 requests: 0 delay
+    for i in range(10):
+        dec = limiter.evaluate("127.0.0.1", now=t0 + i * 0.1)
+        assert dec.allowed is True
+        assert dec.delay_seconds == 0.0
+
+    # 11th..20th requests: progressive delay growing by x1.05
+    prev_delay = 0.0
+    for i in range(10, 20):
+        dec = limiter.evaluate("127.0.0.1", now=t0 + i * 0.1)
+        assert dec.allowed is True
+        assert dec.delay_seconds > prev_delay
+        prev_delay = dec.delay_seconds
+
+    # Fill up to 100
+    for i in range(20, 100):
+        dec = limiter.evaluate("127.0.0.1", now=t0 + i * 0.1)
+        assert dec.allowed is True
+
+    # 101st request within 60s -> HTTP 429
+    blocked = limiter.evaluate("127.0.0.1", now=t0 + 10.5)
+    assert blocked.allowed is False
+    assert blocked.status_code == 429
+
+
+def test_pagination_trap_shifts_on_10th_and_20th_in_hard() -> None:
+    trap = PaginationTrap(Difficulty.HARD)
+    for visit in range(1, 21):
+        res = trap.resolve_page("client-1", requested_page=25, total_pages=50)
+        if visit == 10:
+            assert res.effective_page == 24
+            assert res.trap_triggered == "shift_minus_1"
+        elif visit == 20:
+            assert res.effective_page == 5
+            assert res.trap_triggered == "shift_minus_20"
+        else:
+            assert res.effective_page == 25
+            assert res.trap_triggered is None
+
+
+def test_pagination_trap_disabled_in_medium() -> None:
+    trap = PaginationTrap(Difficulty.MEDIUM)
+    for _ in range(25):
+        res = trap.resolve_page("client-1", requested_page=15, total_pages=50)
+        assert res.effective_page == 15
+        assert res.trap_triggered is None
+
+
+def test_hard_blocks_bot_ua_and_medium_allows_html(hard_app, medium_app) -> None:
+    bot_headers = {"User-Agent": "python-requests/2.32.3"}
+
+    hard_resp = hard_app.test_client().get("/ville/lyon", headers=bot_headers)
+    assert hard_resp.status_code == 403
+
+    med_resp = medium_app.test_client().get("/ville/lyon", headers=bot_headers)
+    assert med_resp.status_code == 200
+
+
+def test_undocumented_api_hard_requires_signature_and_obfuscates(hard_app) -> None:
+    client = hard_app.test_client()
+
+    # Missing signature -> 403
+    denied = client.get("/api/_v0/x/pulse/lyon?p=1&e=1", headers=BROWSER_HEADERS)
+    assert denied.status_code == 403
+
+    # Valid headers + signature -> 200 with obfuscated blob
+    fp = "abcdef1234567890abcd"
+    nonce = "n987654321"
+    sig = compute_api_signature(fp, nonce, "lyon")
+    headers = {
+        **BROWSER_HEADERS,
+        "X-Requested-With": "XMLHttpRequest",
+        "X-Gastro-Fp": fp,
+        "X-Gastro-Nonce": nonce,
+        "X-Gastro-Sig": sig,
+    }
+    resp = client.get("/api/_v0/x/pulse/lyon?p=1&e=1", headers=headers)
+    assert resp.status_code == 200
+    body = resp.get_json()
+    assert body["mode"] == "x1"
+
+    decoded = deobfuscate_payload(body["blob"], nonce)
+    items = decoded["items"]
+    assert len(items) >= 2
+    # Last item must be the non-restaurant decoy (non-56.* NAF code).
+    assert not items[-1]["naf"].startswith("56.")
+
+
+def test_undocumented_api_medium_returns_plain_json(medium_app) -> None:
+    client = medium_app.test_client()
+    resp = client.get("/api/_v0/x/pulse/lyon?p=1&e=1", headers=BROWSER_HEADERS)
+    assert resp.status_code == 200
+    body = resp.get_json()
+    assert body["mode"] == "plain"
+    items = body["data"]["items"]
+    assert not items[-1]["naf"].startswith("56.")

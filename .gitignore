@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment & secrets
+.env
+.env.*
+
+# Testing & linting
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+
+# Large raw datasets & generated databases
+economicref-france-sirene-v3.csv
+*.csv
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+
+# Local uncommitted logs
+*.local.md
+ai-errors.local.md
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store

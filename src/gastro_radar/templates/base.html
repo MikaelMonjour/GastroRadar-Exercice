@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GastroRadar — Annuaire des restaurants en France{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="gr-topbar">
+    <div class="gr-wrap gr-topbar-inner">
+      <a class="gr-brand" href="{{ url_for('pages.home') }}">
+        <span class="gr-logo">●</span> GastroRadar
+      </a>
+      <nav class="gr-nav">
+        <a href="{{ url_for('pages.home') }}">Accueil</a>
+        <a href="{{ url_for('pages.cities_directory') }}">Villes</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="gr-wrap">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="gr-footer">
+    <div class="gr-wrap">
+      <p>GastroRadar — Guide local indépendant des tables de France.</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='fp_collect.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
