@@ -90,6 +90,23 @@ def test_pagination_trap_disabled_in_medium() -> None:
         assert res.trap_triggered is None
 
 
+def test_direct_url_request_adds_plus_3_in_hard(hard_app) -> None:
+    client = hard_app.test_client()
+
+    # Direct request (no Referer) to page 1 of Lyon (5 pages) -> shifts to page 4 (+3).
+    direct = client.get("/ville/lyon?page=1", headers=BROWSER_HEADERS)
+    assert direct.status_code == 200
+    assert "Page 4 sur 5" in direct.get_data(as_text=True)
+
+    # Internal navigation (with same-host Referer) stays on requested page 2.
+    internal = client.get(
+        "/ville/lyon?page=2",
+        headers={**BROWSER_HEADERS, "Referer": "http://localhost/ville/lyon?page=1"},
+    )
+    assert internal.status_code == 200
+    assert "Page 2 sur 5" in internal.get_data(as_text=True)
+
+
 def test_hard_blocks_bot_ua_and_medium_allows_html(hard_app, medium_app) -> None:
     bot_headers = {"User-Agent": "python-requests/2.32.3"}
 

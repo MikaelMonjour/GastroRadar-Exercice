@@ -106,11 +106,15 @@ def city_restaurants(city_slug: str) -> str | tuple[str, int]:
         requested_page = 1
 
     total_pages = city_vm.total_pages_for_city(city)
+    referer = request.headers.get("Referer", "")
+    is_direct = not referer.startswith(request.host_url)
+
     trap: PaginationTrap = current_app.config["PAGINATION_TRAP"]
     resolution = trap.resolve_page(
         client_key=_client_key(),
         requested_page=requested_page,
         total_pages=total_pages,
+        is_direct_request=is_direct,
     )
 
     page_data = city_vm.build_city_page(city=city, pagination=resolution)

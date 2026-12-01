@@ -133,15 +133,20 @@ class CityViewModel:
         ssr_cards = all_cards[:ssr_split]
         js_card_count = len(all_cards) - len(ssr_cards)
 
+        shown_page = (
+            pagination.effective_page
+            if pagination.trap_triggered == "direct_plus_3"
+            else pagination.requested_page
+        )
         page_links = self._build_pagination_links(
             city_slug=city.slug,
-            current=pagination.requested_page,
+            current=shown_page,
             total_pages=total_pages,
         )
 
         return CityPageViewModelData(
             city=city,
-            requested_page=pagination.requested_page,
+            requested_page=shown_page,
             effective_page=pagination.effective_page,
             total_pages=total_pages,
             ssr_cards=ssr_cards,

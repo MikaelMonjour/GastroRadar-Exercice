@@ -22,6 +22,7 @@ class PaginationTrap:
     """Tracks per-client page visits and applies periodic page shifts in HARD mode.
 
     HARD mode rules:
+    - Direct URL requests (no internal Referer): effective_page = min(total_pages, requested + 3)
     - Every 20th visited page: effective_page = max(1, requested_page - 20)
     - Every 10th visited page (when not multiple of 20): effective_page = max(1, requested_page - 1)
     - Otherwise: effective_page = requested_page
@@ -37,9 +38,11 @@ class PaginationTrap:
         client_key: str,
         requested_page: int,
         total_pages: int,
+        is_direct_request: bool = False,
     ) -> PaginationResolution:
         """Increment visit counter for `client_key` and compute effective page."""
-        clamped = max(1, min(requested_page, max(1, total_pages)))
+        max_page = max(1, total_pages)
+        clamped = max(1, min(requested_page, max_page))
 
         with self._lock:
             count = self._visits.get(client_key, 0) + 1
@@ -69,6 +72,15 @@ class PaginationTrap:
                 effective_page=shifted,
                 visit_count=count,
                 trap_triggered="shift_minus_1",
+            )
+
+        if is_direct_request:
+            shifted = min(max_page, clamped + 3)
+            return PaginationResolution(
+                requested_page=clamped,
+                effective_page=shifted,
+                visit_count=count,
+                trap_triggered="direct_plus_3",
             )
 
         return PaginationResolution(
