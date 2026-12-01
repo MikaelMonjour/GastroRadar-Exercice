@@ -13,6 +13,16 @@
   </div>
 </section>
 
+{% if vm.show_cat_gif %}
+<aside class="gr-cat-banner" aria-label="Pause chat">
+  <img src="{{ url_for('static', filename='cat.gif') }}" alt="Un chat animé fait une pause sur la page {{ vm.requested_page }}" width="96" height="96">
+  <div>
+    <strong>Miaou ! Pause féline (page {{ vm.requested_page }})</strong>
+    <p>Un chat sauvage inspecte votre scraper toutes les 10 pages.</p>
+  </div>
+</aside>
+{% endif %}
+
 {# Intentionally non-semantic structure: nested divs and ul/li without descriptive classes or ids #}
 <section class="gr-list-shell">
   <div id="x-root" data-ctx="{{ loader_ctx }}" data-ep="{{ vm.api_endpoint }}">

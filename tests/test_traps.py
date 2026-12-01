@@ -107,6 +107,33 @@ def test_direct_url_request_adds_plus_3_in_hard(hard_app) -> None:
     assert "Page 2 sur 5" in internal.get_data(as_text=True)
 
 
+def test_cat_gif_appears_every_10_pages(sample_db) -> None:
+    from gastro_radar import create_app
+
+    cfg = AppConfig.from_env(
+        {
+            "difficulty": Difficulty.MEDIUM,
+            "db_path": sample_db,
+            "page_size": 2,
+            "disable_sleep": True,
+        }
+    )
+    app = create_app(cfg)
+    client = app.test_client()
+
+    p9 = client.get("/ville/lyon?page=9", headers=BROWSER_HEADERS)
+    assert p9.status_code == 200
+    assert "cat.gif" not in p9.get_data(as_text=True)
+
+    p10 = client.get("/ville/lyon?page=10", headers=BROWSER_HEADERS)
+    assert p10.status_code == 200
+    assert "cat.gif" in p10.get_data(as_text=True)
+
+    p20 = client.get("/ville/lyon?page=20", headers=BROWSER_HEADERS)
+    assert p20.status_code == 200
+    assert "cat.gif" in p20.get_data(as_text=True)
+
+
 def test_hard_blocks_bot_ua_and_medium_allows_html(hard_app, medium_app) -> None:
     bot_headers = {"User-Agent": "python-requests/2.32.3"}
 

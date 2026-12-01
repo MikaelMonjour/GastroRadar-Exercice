@@ -173,6 +173,28 @@ body {
   margin: 22px 0 16px;
 }
 
+.gr-cat-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #fff8ee;
+  border: 2px dashed #f2994a;
+  border-radius: 12px;
+  padding: 12px 18px;
+  margin-bottom: 18px;
+}
+
+.gr-cat-banner img {
+  image-rendering: pixelated;
+  border-radius: 8px;
+}
+
+.gr-cat-banner p {
+  margin: 4px 0 0;
+  color: var(--gr-muted);
+  font-size: 0.92rem;
+}
+
 .gr-breadcrumb {
   font-size: 0.85rem;
   color: var(--gr-muted);

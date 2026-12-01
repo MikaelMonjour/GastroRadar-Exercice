@@ -66,6 +66,7 @@ class CityPageViewModelData:
     ai_trap: str
     api_endpoint: str
     trap_triggered: str | None
+    show_cat_gif: bool = False
 
 
 class CityViewModel:
@@ -156,6 +157,7 @@ class CityViewModel:
             ai_trap=pick_ai_trap(f"city::{city.slug}::{pagination.requested_page}"),
             api_endpoint=f"/api/_v0/x/pulse/{city.slug}",
             trap_triggered=pagination.trap_triggered,
+            show_cat_gif=(shown_page % 10 == 0),
         )
 
     def build_js_batch(
