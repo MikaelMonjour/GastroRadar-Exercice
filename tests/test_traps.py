@@ -169,6 +169,21 @@ def test_client_ip_svg_uses_external_http_api(hard_app, monkeypatch) -> None:
     assert "203.0.113.77" in resp.get_data(as_text=True)
 
 
+def test_exit_popup_with_pirate_svg_present_on_pages(hard_app) -> None:
+    client = hard_app.test_client()
+    resp = client.get("/", headers=BROWSER_HEADERS)
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert "gr-exit-overlay" in html
+    assert "pirate.svg" in html
+    assert "La récupération de données sans le consentement est punie par la loi." in html
+    assert "exit_popup.js" in html
+
+    svg_resp = client.get("/static/pirate.svg")
+    assert svg_resp.status_code == 200
+    assert "<svg" in svg_resp.get_data(as_text=True)
+
+
 def test_hard_blocks_bot_ua_and_medium_allows_html(hard_app, medium_app) -> None:
     bot_headers = {"User-Agent": "python-requests/2.32.3"}
 

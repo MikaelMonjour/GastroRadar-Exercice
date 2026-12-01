@@ -37,7 +37,23 @@
     </div>
   </footer>
 
+  <div id="gr-exit-overlay" class="gr-exit-overlay" role="dialog" aria-modal="true" aria-labelledby="gr-exit-title" hidden>
+    <div class="gr-exit-modal">
+      <img
+        src="{{ url_for('static', filename='pirate.svg') }}"
+        alt="Pirate avertissement scraping"
+        width="110"
+        height="110"
+      >
+      <h2 id="gr-exit-title">Halte là, moussaillon !</h2>
+      <p>La récupération de données sans le consentement est punie par la loi.</p>
+      <p class="gr-exit-sub">Pensez toujours au cadre légal, aux CGU et au respect des données personnelles avant de lancer un scraper.</p>
+      <button id="gr-exit-close" type="button" class="gr-exit-btn">J'ai compris</button>
+    </div>
+  </div>
+
   <script src="{{ url_for('static', filename='fp_collect.js') }}"></script>
+  <script src="{{ url_for('static', filename='exit_popup.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

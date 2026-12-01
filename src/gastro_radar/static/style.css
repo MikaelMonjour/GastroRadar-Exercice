@@ -355,6 +355,65 @@ body {
   width: auto;
 }
 
+/* Exit-intent legal warning modal */
+.gr-exit-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.gr-exit-overlay[hidden] {
+  display: none;
+}
+
+.gr-exit-modal {
+  background: var(--gr-card);
+  border: 2px solid #dc2626;
+  border-radius: 16px;
+  max-width: 440px;
+  width: 100%;
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.gr-exit-modal h2 {
+  margin: 10px 0 8px;
+  color: #b91c1c;
+  font-size: 1.4rem;
+}
+
+.gr-exit-modal p {
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+
+.gr-exit-sub {
+  font-weight: 400 !important;
+  font-size: 0.9rem;
+  color: var(--gr-muted);
+  margin-bottom: 18px !important;
+}
+
+.gr-exit-btn {
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: none;
+  background: var(--gr-ink);
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gr-exit-btn:hover {
+  background: #000000;
+}
+
 /* Anti-scraping visual hiding classes */
 .v-k9 {
   display: none;
