@@ -1,0 +1,33 @@
+flowchart TD
+    subgraph P1["1. Préparation par le professeur (une seule fois)"]
+        A1["Fichier Sirene brut<br/>411 028 établissements"] --> A2["Script scripts/build_db.py<br/>Ajoute téléphones, notes et faux commerces"]
+        A2 --> A3[("Base SQLite chiffrée<br/>data/app_store.db<br/>Tables et données illisibles en clair")]
+    end
+
+    subgraph P2["2. Lancement et choix du niveau"]
+        A3 --> B1["Choix de la difficulté<br/>Par défaut : dur<br/>Option moyen cachée en Base64"]
+        B1 --> B2["Lancement local<br/>python run.py sur 127.0.0.1:5000"]
+        B2 --> B3["Distribution aux élèves<br/>README.md + accès aux cours"]
+    end
+
+    subgraph P3["3. Parcours des élèves et pièges pédagogiques"]
+        B3 --> C1["Observer le site<br/>Inspecteur & onglet Réseau"]
+        C1 --> C2["Pièges réseau & accès<br/>robots.txt · User-Agent · Empreinte JS<br/>10 req/min OK → lenteur → 100/min bloqué"]
+        C1 --> C3["Pièges de navigation<br/>URL directe +3 · Décalage -1 / -20<br/>API cachée en Base64 · Chat GIF 1 page/10"]
+        C1 --> C4["Pièges dans les données<br/>1 faux commerce en fin de page<br/>Téléphones brouillés · Pièges anti-IA"]
+        C2 & C3 & C4 --> C5["Scraper fonctionnel<br/>Scrapy / BeautifulSoup / PyQuery"]
+        C5 --> C6["Nettoyage des données<br/>Retirer parasites, doublons et intrus"]
+        C6 --> C7["Enrichissement métier<br/>data.gouv · OSM · Manageo · INSEE<br/>FineWeb · Wayback Machine"]
+    end
+
+    subgraph P4["4. Correction et notation (sur 40 points)"]
+        C6 --> D1["Étape 1 : Collecte et nettoyage<br/>20 points<br/>Collecte /8 · Nettoyage /8 · Démarche /4"]
+        C7 --> D2["Étape 2 : Enrichissement<br/>20 points<br/>Sources /6 · Jointures /8 · Justification /6"]
+        D1 & D2 --> D3["Livrable final validé<br/>CSV propre + enrichi + rapport d'étapes"]
+    end
+
+    style P1 fill:#eef7f2,stroke:#00aa6c,stroke-width:2px
+    style P2 fill:#eef4fb,stroke:#2b6cb0,stroke-width:2px
+    style P3 fill:#fff8ee,stroke:#d97706,stroke-width:2px
+    style P4 fill:#f5f0ff,stroke:#6b46c1,stroke-width:2px
+    style D3 fill:#00aa6c,color:#ffffff,stroke:#007a4d,stroke-width:2px
