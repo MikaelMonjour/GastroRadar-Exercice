@@ -52,6 +52,8 @@ Ouvrez ensuite votre navigateur sur : **http://127.0.0.1:5000**
 Votre objectif final est de livrer un **fichier CSV propre et enrichi** contenant tous les restaurants d'une ville de votre choix, accompagné d'une explication claire de votre méthode.
 
 > **Ressources autorisées** : vous avez accès à l'ensemble de vos supports de cours pour vous appuyer sur la logique, les bonnes pratiques et les architectures vues en séance.
+>
+> **Lisez attentivement les documentations** : prenez le temps de consulter les documents du dossier `docs/` ainsi que la documentation officielle des bibliothèques (`requests`, `Scrapy`, `BeautifulSoup`, `PyQuery`) et des API externes que vous choisirez d'utiliser.
 
 ### 1. Récupérer les données via scraping
 Collectez toutes les fiches disponibles pour votre ville cible en utilisant l'outil de votre choix (ou une combinaison) :
@@ -59,7 +61,19 @@ Collectez toutes les fiches disponibles pour votre ville cible en utilisant l'ou
 - **BeautifulSoup**
 - **PyQuery**
 
-> Conseil : observez attentivement le comportement du site dans votre navigateur (onglet Réseau / Inspecteur) avant d'écrire votre scraper.
+#### Exemple minimal de requête en `localhost` avec `requests`
+
+```python
+import requests
+
+url = "http://127.0.0.1:5000/"
+response = requests.get(url, timeout=10)
+
+print("Code HTTP :", response.status_code)
+print(response.text[:500])
+```
+
+> Conseil : observez attentivement la réponse obtenue ainsi que le comportement du site dans votre navigateur (onglet Réseau / Inspecteur) avant d'écrire votre scraper complet.
 
 ### 2. Nettoyer les données
 Les données brutes récupérées ne sont pas prêtes à être exploitées. Vous devez les nettoyer pour obtenir un jeu de données fiable :
