@@ -93,6 +93,12 @@ def client_badge_svg() -> Response:
     return resp
 
 
+@pages_bp.route("/favicon.ico")
+def favicon_ico() -> Response:
+    """Serve the SVG favicon when browsers request /favicon.ico."""
+    return current_app.send_static_file("favicon.svg")
+
+
 @pages_bp.route("/robots.txt")
 def robots_txt() -> Response:
     """Serve a strict robots.txt disallowing all crawlers."""

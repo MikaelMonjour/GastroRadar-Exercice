@@ -217,6 +217,12 @@ def test_seo_and_og_meta_tags_present_on_all_pages(hard_app) -> None:
     assert 'name="robots" content="noindex, nofollow"' in blocked_html
     assert 'property="og:title"' in blocked_html
 
+    # Favicon link & asset
+    assert "favicon.svg" in home_html
+    fav_resp = client.get("/favicon.ico")
+    assert fav_resp.status_code == 200
+    assert "<svg" in fav_resp.get_data(as_text=True)
+
 
 def test_hard_blocks_bot_ua_and_medium_allows_html(hard_app, medium_app) -> None:
     bot_headers = {"User-Agent": "python-requests/2.32.3"}

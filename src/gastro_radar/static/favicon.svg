@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#1a1f24"/>
+  <!-- Stylized flame -->
+  <path d="M40 6 C46 12 48 18 43 23 C40 26 35 24 35 19 C35 15 38 11 40 6 Z" fill="#f97316"/>
+  <path d="M40 12 C43 15 44 19 41 21 C39 23 37 21 37 19 C37 16 39 14 40 12 Z" fill="#fde047"/>
+  <!-- Cloth wick -->
+  <path d="M34 24 Q37 19 40 20 Q39 25 36 27 Z" fill="#e2e8f0"/>
+  <!-- Bottle neck -->
+  <path d="M29 24 L35 24 L36 33 L28 33 Z" fill="#86efac" stroke="#15803d" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Bottle body -->
+  <path d="M28 33 C22 36 20 41 20 48 L20 53 C20 56 22 58 25 58 L39 58 C42 58 44 56 44 53 L44 48 C44 41 42 36 36 33 Z" fill="#22c55e" stroke="#15803d" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Liquid level -->
+  <path d="M22 46 L42 46 L42 53 C42 55 41 56 39 56 L25 56 C23 56 22 55 22 53 Z" fill="#f59e0b" opacity="0.85"/>
+  <!-- Glass highlight -->
+  <path d="M25 38 L25 52" stroke="#dcfce7" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+</svg>
