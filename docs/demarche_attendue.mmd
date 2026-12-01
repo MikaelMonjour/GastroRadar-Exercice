@@ -1,0 +1,49 @@
+flowchart TD
+    subgraph S1["1. Observer avant de coder"]
+        O1["Ouvrir le site dans le navigateur<br/>Choisir une ville cible"]
+        O2["Inspecter la page (DevTools)<br/>HTML · onglet Réseau · scripts JS · robots.txt"]
+        O3["Identifier les blocages<br/>User-Agent · rythme de requêtes<br/>pagination piégée · chargement JS"]
+        O1 --> O2 --> O3
+    end
+
+    subgraph S2["2. Collecter proprement (Note 1 — /8)"]
+        C1["Choisir son outil<br/>Scrapy · BeautifulSoup · PyQuery"]
+        C2["Gérer le rythme et les accès<br/>En-têtes propres · pauses entre requêtes<br/>gestion des erreurs 403 / 429"]
+        C3["Récupérer toutes les pages<br/>Éviter les boucles et doublons<br/>extraire HTML + données chargées en JS"]
+        C4[("Données brutes sauvegardées<br/>(ex. raw_ville.json / .csv)")]
+        C1 --> C2 --> C3 --> C4
+    end
+
+    subgraph S3["3. Nettoyer et vérifier (Note 1 — /8)"]
+        N1["Nettoyer le texte<br/>Retirer caractères invisibles, espaces,<br/>casse incohérente, faux chiffres"]
+        N2["Normaliser les colonnes<br/>Téléphones · adresses · notes · SIRET"]
+        N3["Filtrer ce qui ne fait pas sens<br/>Supprimer doublons et commerces<br/>qui ne sont pas des restaurants"]
+        N4[("Jeu de données propre<br/>(ex. clean_ville.csv)")]
+        N1 --> N2 --> N3 --> N4
+    end
+
+    subgraph S4["4. Enrichir avec une logique métier (Note 2 — /20)"]
+        E1["Définir la valeur pour le manager<br/>Hygiène · fiabilité juridique · zone de chalandise"]
+        E2["Choisir une clé de jointure fiable<br/>SIRET / SIREN · adresse · GPS"]
+        E3["Croiser avec des sources externes<br/>API data.gouv · OSM · Manageo · INSEE<br/>Alim'confiance · FineWeb · Wayback Machine"]
+        E4["Contrôler la qualité finale<br/>Taux de correspondance · gestion des manquants"]
+        E1 --> E2 --> E3 --> E4
+    end
+
+    subgraph S5["5. Expliquer sa démarche (Note 1 /4 + Note 2 /6)"]
+        D1["Documenter chaque étape au fil de l'eau<br/>Blocages rencontrés · solutions trouvées<br/>exemples avant/après · limites identifiées"]
+        D2["Livrable final (/40)<br/>CSV propre et enrichi + code + rapport"]
+        D1 --> D2
+    end
+
+    O3 --> C1
+    C4 --> N1
+    N4 --> E1
+    E4 --> D1
+
+    style S1 fill:#eef4fb,stroke:#2b6cb0,stroke-width:2px
+    style S2 fill:#eef7f2,stroke:#00aa6c,stroke-width:2px
+    style S3 fill:#fff8ee,stroke:#d97706,stroke-width:2px
+    style S4 fill:#f5f0ff,stroke:#6b46c1,stroke-width:2px
+    style S5 fill:#fdf2f8,stroke:#be185d,stroke-width:2px
+    style D2 fill:#00aa6c,color:#ffffff,stroke:#007a4d,stroke-width:2px

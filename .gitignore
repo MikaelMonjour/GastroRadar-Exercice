@@ -23,10 +23,9 @@ env/
 htmlcov/
 .coverage
 
-# Large raw datasets & generated databases
+# Large raw datasets & SQLite runtime lock files
 economicref-france-sirene-v3.csv
 *.csv
-data/*.db
 data/*.db-journal
 data/*.db-wal
 data/*.db-shm
