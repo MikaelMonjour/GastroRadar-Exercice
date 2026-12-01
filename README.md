@@ -101,6 +101,10 @@ Ouvrez ensuite votre navigateur sur 👉 **http://127.0.0.1:5000**
 
 Votre mission : livrer un **fichier CSV propre et enrichi** contenant tous les restaurants d'une ville de votre choix, accompagné d'une documentation claire de votre méthode.
 
+> [!WARNING]
+> **Séparation des projets obligatoire** : votre projet de collecte (scraper, scripts de nettoyage, scripts d'enrichissement, fichiers générés) doit **vivre séparément** de ce dépôt dans un dossier dédié.
+> L'application **GastroRadar** joue uniquement le rôle de site cible : lancez `python run.py` dans un terminal dédié et laissez-la tourner **en arrière-plan** pendant que vous développez et exécutez votre projet de collecte depuis votre propre dossier.
+
 > [!NOTE]
 > **Ressources autorisées** : vous avez accès à l'ensemble de vos supports de cours pour vous appuyer sur la logique, les bonnes pratiques et les architectures vues en séance.
 
@@ -182,6 +186,35 @@ Documentez chaque étape de votre réflexion (dans un notebook, un fichier Markd
 <p align="center">
   <img src="docs/demarche_attendue.png" alt="Schéma de la démarche attendue — Observer, Collecter, Nettoyer, Enrichir, Expliquer" width="92%" />
 </p>
+
+---
+
+## 📦 Livrables attendus (Rendus)
+
+Les rendus se font sous forme de **deux archives `.zip`** distinctes, correspondant aux deux notes :
+
+<table>
+<tr>
+<th width="50%">📁 Rendu — Note 1 (<code>.zip</code>)</th>
+<th width="50%">📁 Rendu — Note 2 (<code>.zip</code>)</th>
+</tr>
+<tr>
+<td valign="top">
+
+- Un fichier brut de récupération (**`.csv`** ou **`.xls` / `.xlsx`**)
+- Le fichier propre et nettoyé (**`.csv`**)
+- L'explication de votre démarche (**`.pdf`** ou **`.doc` / `.docx`**)
+
+</td>
+<td valign="top">
+
+- Le fichier propre et nettoyé (**`.csv`**)
+- L'explication de votre démarche d'enrichissement (**`.pdf`** ou **`.doc` / `.docx`**)
+- Le fichier final enrichi (**`.csv`**)
+
+</td>
+</tr>
+</table>
 
 ---
 
