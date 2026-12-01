@@ -134,6 +134,30 @@ def test_cat_gif_appears_every_10_pages(sample_db) -> None:
     assert "cat.gif" in p20.get_data(as_text=True)
 
 
+def test_client_ip_svg_badge_present_and_renders_ip(hard_app) -> None:
+    client = hard_app.test_client()
+
+    # Present on HTML pages
+    home = client.get("/", headers=BROWSER_HEADERS)
+    assert home.status_code == 200
+    assert "/client-badge.svg" in home.get_data(as_text=True)
+
+    city = client.get("/ville/lyon?page=1", headers=BROWSER_HEADERS)
+    assert city.status_code == 200
+    assert "/client-badge.svg" in city.get_data(as_text=True)
+
+    # SVG endpoint returns image/svg+xml containing the scraping machine IP
+    svg_resp = client.get(
+        "/client-badge.svg",
+        headers={"X-Forwarded-For": "192.168.1.42"},
+    )
+    assert svg_resp.status_code == 200
+    assert "image/svg+xml" in svg_resp.content_type
+    body = svg_resp.get_data(as_text=True)
+    assert "<svg" in body
+    assert "192.168.1.42" in body
+
+
 def test_hard_blocks_bot_ua_and_medium_allows_html(hard_app, medium_app) -> None:
     bot_headers = {"User-Agent": "python-requests/2.32.3"}
 

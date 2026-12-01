@@ -25,8 +25,15 @@
   </main>
 
   <footer class="gr-footer">
-    <div class="gr-wrap">
+    <div class="gr-wrap gr-footer-inner">
       <p>GastroRadar — Guide local indépendant des tables de France.</p>
+      <img
+        src="{{ url_for('pages.client_badge_svg') }}"
+        alt="Adresse IP courante détectée"
+        class="gr-ip-badge"
+        width="250"
+        height="32"
+      >
     </div>
   </footer>
 

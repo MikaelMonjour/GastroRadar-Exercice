@@ -6,6 +6,7 @@ import base64
 import json
 
 from flask import Blueprint, Response, abort, current_app, render_template, request
+from markupsafe import escape
 
 from gastro_radar.config import AppConfig
 from gastro_radar.security.fingerprint import inspect_page_request
@@ -17,10 +18,35 @@ from gastro_radar.viewmodels.noise import pick_ai_trap
 pages_bp = Blueprint("pages", __name__)
 
 
+def _client_ip() -> str:
+    forwarded = request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+    return forwarded or request.remote_addr or "127.0.0.1"
+
+
 def _client_key() -> str:
-    ip = request.remote_addr or "127.0.0.1"
+    ip = _client_ip()
     fp = request.cookies.get("gr_fp") or request.headers.get("X-Gastro-Fp") or ""
     return f"{ip}:{fp}" if fp else ip
+
+
+@pages_bp.route("/client-badge.svg")
+def client_badge_svg() -> Response:
+    """Serve a dynamic SVG image displaying the scraping client's current IP address."""
+    safe_ip = str(escape(_client_ip()))
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="250" height="32" '
+        'viewBox="0 0 250 32" role="img" aria-label="Adresse détectée">'
+        '<rect x="0.5" y="0.5" width="249" height="31" rx="8" '
+        'fill="#1a1f24" stroke="#00aa6c" stroke-width="1"/>'
+        '<circle cx="16" cy="16" r="4.5" fill="#00aa6c"/>'
+        '<text x="28" y="20" fill="#cbd5e1" font-family="monospace" font-size="11">IP:</text>'
+        f'<text x="54" y="20" fill="#ffffff" font-family="monospace" font-size="12" '
+        f'font-weight="bold">{safe_ip}</text>'
+        "</svg>"
+    )
+    resp = Response(svg, mimetype="image/svg+xml")
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
 
 
 @pages_bp.route("/robots.txt")

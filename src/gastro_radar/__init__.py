@@ -16,7 +16,7 @@ from gastro_radar.viewmodels.home_vm import HomeViewModel
 from gastro_radar.views.internal_api import api_bp
 from gastro_radar.views.pages import pages_bp
 
-RATE_EXEMPT_PREFIXES = ("/static/", "/robots.txt", "/favicon.ico")
+RATE_EXEMPT_PREFIXES = ("/static/", "/robots.txt", "/favicon.ico", "/client-badge.svg")
 
 
 def create_app(config: AppConfig | None = None) -> Flask:
