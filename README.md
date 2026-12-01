@@ -61,16 +61,20 @@ Collectez toutes les fiches disponibles pour votre ville cible en utilisant l'ou
 - **BeautifulSoup**
 - **PyQuery**
 
-#### Exemple minimal de requête en `localhost` avec `requests`
+#### Exemple minimal de requête en `localhost` avec `requests` et `BeautifulSoup`
 
 ```python
 import requests
+from bs4 import BeautifulSoup
 
 url = "http://127.0.0.1:5000/"
 response = requests.get(url, timeout=10)
 
 print("Code HTTP :", response.status_code)
-print(response.text[:500])
+
+soup = BeautifulSoup(response.text, "html.parser")
+titre = soup.find("h1")
+print("Titre principal :", titre.get_text(strip=True) if titre else "Introuvable")
 ```
 
 > Conseil : observez attentivement la réponse obtenue ainsi que le comportement du site dans votre navigateur (onglet Réseau / Inspecteur) avant d'écrire votre scraper complet.

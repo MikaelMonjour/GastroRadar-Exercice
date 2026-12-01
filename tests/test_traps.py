@@ -184,6 +184,40 @@ def test_exit_popup_with_pirate_svg_present_on_pages(hard_app) -> None:
     assert "<svg" in svg_resp.get_data(as_text=True)
 
 
+def test_seo_and_og_meta_tags_present_on_all_pages(hard_app) -> None:
+    client = hard_app.test_client()
+
+    # Home page
+    home_html = client.get("/", headers=BROWSER_HEADERS).get_data(as_text=True)
+    for tag in (
+        'name="description"',
+        'name="robots"',
+        'rel="canonical"',
+        'property="og:title"',
+        'property="og:description"',
+        'property="og:type"',
+        'property="og:url"',
+        'property="og:image"',
+    ):
+        assert tag in home_html
+
+    # City page
+    city_html = client.get("/ville/lyon?page=1", headers=BROWSER_HEADERS).get_data(as_text=True)
+    assert 'property="og:title"' in city_html
+    assert "LYON" in city_html
+
+    # Detail page
+    detail_html = client.get("/etablissement/1", headers=BROWSER_HEADERS).get_data(as_text=True)
+    assert 'property="og:type" content="restaurant.restaurant"' in detail_html
+
+    # Blocked (403) page
+    blocked_resp = client.get("/ville/lyon", headers={"User-Agent": "python-requests/2.32"})
+    assert blocked_resp.status_code == 403
+    blocked_html = blocked_resp.get_data(as_text=True)
+    assert 'name="robots" content="noindex, nofollow"' in blocked_html
+    assert 'property="og:title"' in blocked_html
+
+
 def test_hard_blocks_bot_ua_and_medium_allows_html(hard_app, medium_app) -> None:
     bot_headers = {"User-Agent": "python-requests/2.32.3"}
 

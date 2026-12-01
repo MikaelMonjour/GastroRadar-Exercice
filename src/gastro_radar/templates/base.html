@@ -4,6 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}GastroRadar — Annuaire des restaurants en France{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Découvrez les meilleurs restaurants partout en France sur GastroRadar : adresses, notes, avis, téléphones et horaires.{% endblock %}">
+  <meta name="keywords" content="{% block meta_keywords %}restaurants, France, annuaire, gastronomie, avis, adresses, GastroRadar{% endblock %}">
+  <meta name="robots" content="{% block meta_robots %}index, follow{% endblock %}">
+  <meta name="author" content="GastroRadar">
+  <link rel="canonical" href="{% block canonical_url %}{{ request.base_url }}{% endblock %}">
+  <meta property="og:site_name" content="GastroRadar">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}{{ self.title() }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ self.meta_description() }}{% endblock %}">
+  <meta property="og:url" content="{{ request.url }}">
+  <meta property="og:image" content="{{ url_for('static', filename='pirate.svg', _external=True) }}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{{ self.og_title() }}">
+  <meta name="twitter:description" content="{{ self.og_description() }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   {% block head %}{% endblock %}
 </head>

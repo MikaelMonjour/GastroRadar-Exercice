@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% block title %}GastroRadar — Trouvez les meilleurs restaurants en France{% endblock %}
+{% block meta_description %}Explorez {{ "{:,}".format(vm.total_establishments).replace(",", " ") }} restaurants et tables partout en France par ville sur GastroRadar.{% endblock %}
+{% block meta_keywords %}restaurants France, annuaire restaurants, meilleures tables, Paris, Lyon, Marseille, Bordeaux{% endblock %}
 
 {% block content %}
 <!-- {{ vm.ai_trap }} -->

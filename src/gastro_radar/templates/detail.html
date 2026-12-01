@@ -1,5 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ record.name }} — {{ record.city }} | GastroRadar{% endblock %}
+{% block meta_description %}{{ record.name }} à {{ record.city }} ({{ record.cuisine }}) : note {{ "%.1f"|format(record.rating) }}/5 sur {{ record.review_count }} avis, adresse {{ record.address }}, téléphone et carte.{% endblock %}
+{% block meta_keywords %}{{ record.name }}, restaurant {{ record.city }}, {{ record.cuisine }}, {{ record.postal_code }}, GastroRadar{% endblock %}
+{% block og_type %}restaurant.restaurant{% endblock %}
 
 {% block head %}
 {% if record.coordinates %}
