@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
+from gastro_radar._flags import get_alt_profile_value, resolve_raw_profile
+
 
 class Difficulty(StrEnum):
     """Supported anti-scraping difficulty levels."""
@@ -15,12 +17,13 @@ class Difficulty(StrEnum):
     HARD = "hard"
 
     @classmethod
-    def from_env(cls, raw: str | None) -> Difficulty:
-        """Parse difficulty string, defaulting to HARD."""
-        if not raw:
+    def from_env(cls, raw: str | None = None) -> Difficulty:
+        """Parse difficulty string, falling back to encoded runtime flag."""
+        candidate = raw if raw is not None else resolve_raw_profile()
+        if not candidate:
             return cls.HARD
-        normalized = raw.strip().lower()
-        if normalized in {"medium", "moyen", "med", "m"}:
+        normalized = candidate.strip().lower()
+        if normalized in {get_alt_profile_value(), "moyen", "med", "m"}:
             return cls.MEDIUM
         if normalized in {"hard", "dur", "dure", "h"}:
             return cls.HARD

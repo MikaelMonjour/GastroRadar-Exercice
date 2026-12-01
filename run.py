@@ -24,10 +24,7 @@ def main() -> None:
         sys.exit(1)
 
     app = create_app(config)
-    print(
-        f"GastroRadar running on http://{config.host}:{config.port} "
-        f"[DIFFICULTY={config.difficulty.value}]"
-    )
+    print(f"GastroRadar running on http://{config.host}:{config.port}")
     app.run(host=config.host, port=config.port, debug=False, threaded=True)
 
 

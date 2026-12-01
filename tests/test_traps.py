@@ -22,6 +22,12 @@ def test_default_difficulty_is_hard(monkeypatch) -> None:
     assert cfg.difficulty == Difficulty.HARD
 
 
+def test_env_override_switches_to_medium_via_base64_flag(monkeypatch) -> None:
+    monkeypatch.setenv("DIFFICULTY", "medium")
+    cfg = AppConfig.from_env()
+    assert cfg.difficulty == Difficulty.MEDIUM
+
+
 def test_robots_txt_disallows_all(hard_app) -> None:
     client = hard_app.test_client()
     resp = client.get("/robots.txt")

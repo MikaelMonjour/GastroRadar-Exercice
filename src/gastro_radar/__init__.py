@@ -80,7 +80,6 @@ def create_app(config: AppConfig | None = None) -> Flask:
         if decision is not None:
             response.headers["X-GR-Window-Hits"] = str(decision.requests_in_window)
             response.headers["X-GR-Delay"] = f"{decision.delay_seconds:.3f}"
-        response.headers["X-GR-Mode"] = cfg.difficulty.value
         return response
 
     app.register_blueprint(pages_bp)
